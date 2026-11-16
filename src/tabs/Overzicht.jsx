@@ -38,7 +38,7 @@ export default function Overzicht({ s, setS, c, y, P, Y, up, upY, upParam, setLa
             <Line k="Studieschuld" v={eur(-c.duoMaand, 2)} />
             <Line k="Ruimte per maand (2027, zonder zzp)" v={eur(c.spaarruimte, 2)} strong tone={c.spaarruimte >= 0 ? "good" : "flag"} />
             {c.lastenMaand === 0 && (
-              <Note tone="flag">Vul je vaste lasten in — zonder die cijfers zegt de spaar- en huisprognose niets.</Note>
+              <Note tone="flag">Vul je vaste lasten in — zonder die cijfers zegt de spaarprognose niets.</Note>
             )}
           </Panel>
 

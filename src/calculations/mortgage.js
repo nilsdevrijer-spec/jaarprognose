@@ -13,7 +13,8 @@ import { overdrachtsbelastingTarief } from "../rules/overdrachtsbelasting.js";
 
    Partnerspaargeld (huis.partnerSavings/partnerSavingsPerMonth) telt
    alleen mee in het huis-spaardoel hieronder — dat raakt uitsluitend
-   de uitkomst van dit bestand (en dus alleen het tabblad Huis kopen).
+   de uitkomst van dit bestand (het tabblad Huis kopen is verwijderd; de uitkomst voedt nu alleen
+   de doorwerking op het tabblad Studieschuld).
    De gedeelde kasstroom in cashflow.js (Sparen, Overzicht) blijft
    alleen die van jezelf; die wordt hier niet aangepast.
    ============================================================ */

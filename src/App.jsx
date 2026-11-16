@@ -16,7 +16,6 @@ import Belasting from "./tabs/Belasting.jsx";
 import Studieschuld from "./tabs/Studieschuld.jsx";
 import Lasten from "./tabs/Lasten.jsx";
 import Sparen from "./tabs/Sparen.jsx";
-import Huis from "./tabs/Huis.jsx";
 import Parameters from "./tabs/Parameters.jsx";
 
 const TABS = [
@@ -26,7 +25,6 @@ const TABS = [
   ["studieschuld", "Studieschuld", Studieschuld],
   ["lasten", "Vaste lasten", Lasten],
   ["sparen", "Sparen", Sparen],
-  ["huis", "Huis kopen", Huis],
   ["parameters", "Parameters", Parameters],
 ];
 
@@ -144,9 +142,9 @@ export default function App() {
 
       <footer>
         <p>
-          Box 3, toeslagen, hypotheekrenteaftrek en een fiscale partner in de belastingberekening zitten er niet in —
-          het partnerinkomen bij Huis kopen is alleen een leencapaciteitsindicatie. Dit is een prognosemodel, geen
-          belastingadvies — laat de aangifte over een gebroken jaar door een boekhouder controleren.
+          Box 3, toeslagen, hypotheekrenteaftrek en een fiscale partner in de belastingberekening zitten er niet in.
+          Dit is een prognosemodel, geen belastingadvies — laat de aangifte over een gebroken jaar door een
+          boekhouder controleren.
         </p>
         <button
           className="reset"

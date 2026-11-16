@@ -88,7 +88,7 @@ export default function Lasten({ s, setS, c, y, P, Y, up, upY, upParam, setLaste
               tone={c.lastenMaand / Math.max(1, c.nettoLoonMaand) > 0.6 ? "flag" : undefined}
             />
             {c.lastenHuishouden === 0 && (
-              <Note tone="flag">Alles staat nog op nul — de spaar- en huisprognose zijn pas betekenisvol als hier cijfers staan.</Note>
+              <Note tone="flag">Alles staat nog op nul — de spaarprognose is pas betekenisvol als hier cijfers staan.</Note>
             )}
             <div className="rule" />
             {YEARS.filter((k) => k !== Y).map((target) => (

@@ -27,9 +27,6 @@ npm run artifact # één .jsx voor een Claude-artifact
 - **Vaste lasten.** Gesplitst in gedeeld en persoonlijk, met instelbaar aandeel.
 - **Sparen.** Losse potjes met doelbedrag, plus een kasstroom vanaf de huidige
   maand tot eind 2028, inclusief teruggaaf in maart en vakantiegeld in mei.
-- **Huis kopen.** Indicatie van de leencapaciteit, met partnerinkomen en het
-  effect van studieschuld. Heb je een echte offerte, dan kun je die invullen en
-  telt die mee in plaats van de berekende indicatie.
 - **Parameters.** Alle fiscale cijfers per jaar, bewerkbaar. 2027 en 2028 staan
   als plaatshouder tot hun Belastingplan verschijnt.
 
