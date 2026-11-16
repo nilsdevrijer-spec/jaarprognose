@@ -60,7 +60,18 @@ export default function App() {
   const copyYear = (from, to) =>
     setS((p) => ({ ...p, years: { ...p.years, [to]: JSON.parse(JSON.stringify(p.years[from])) } }));
 
-  const ctx = { s, setS, c, y, P, Y, up, upY, upParam, setLasten, copyYear };
+  const setBonussen = (fn) =>
+    setS((p) => ({
+      ...p,
+      years: { ...p.years, [p.activeYear]: { ...p.years[p.activeYear], bonussen: fn(p.years[p.activeYear].bonussen || []) } },
+    }));
+  const copyLasten = (from, to) =>
+    setS((p) => ({
+      ...p,
+      years: { ...p.years, [to]: { ...p.years[to], lasten: JSON.parse(JSON.stringify(p.years[from].lasten)) } },
+    }));
+
+  const ctx = { s, setS, c, y, P, Y, up, upY, upParam, setLasten, setBonussen, copyYear, copyLasten };
   const Active = TABS.find(([k]) => k === tab)?.[2] || Overzicht;
 
   return (

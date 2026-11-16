@@ -41,6 +41,7 @@ export function hydrateState(saved) {
     job: { ...DEFAULTS.years[k].job, ...(saved.years?.[k]?.job || {}) },
     wd: { ...DEFAULTS.years[k].wd, ...(saved.years?.[k]?.wd || {}) },
     lasten: saved.years?.[k]?.lasten || DEFAULTS.years[k].lasten,
+    bonussen: saved.years?.[k]?.bonussen || [],
   });
   return {
     ...DEFAULTS,

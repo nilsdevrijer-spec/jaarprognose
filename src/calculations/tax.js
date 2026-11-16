@@ -1,5 +1,6 @@
 import { box1Tax, ahk, ak, marginal } from "../engine/params.js";
 import { clamp } from "../engine/format.js";
+import { bonusJaarTotaal } from "../rules/bonus.js";
 
 /* ============================================================
    INKOMSTENBELASTING — één belastingjaar
@@ -39,7 +40,10 @@ export function computeYear(s, yearKey) {
   const wdBruto = y.wd.enabled ? (wdVol * wdMaanden) / 12 : 0;
   const wdInJaar = wdBruto;
 
-  const bijzonderLoon = dertiende + wdInJaar;
+  /* --- Losse bonussen: bruto, bijzonder loon zoals de winstdeling --- */
+  const bonusTotaal = (y.bonussen || []).reduce((a, b) => a + bonusJaarTotaal(b), 0);
+
+  const bijzonderLoon = dertiende + wdInJaar + bonusTotaal;
   const loon = basisloon + vakantiegeldInJaar + bijzonderLoon;
 
   /* --- Aanslag --- */
@@ -82,7 +86,7 @@ export function computeYear(s, yearKey) {
     jaar: yearKey, P,
     omzet, kosten, winst, uren, uurtarief, mkb, belastbareWinst,
     maanden, start, eind, basisloon, vakantiegeldOpgebouwd, vakantiegeldInJaar, dertiende,
-    wdVol, wdMaanden, wdBruto, wdInJaar, bijzonderLoon, loon,
+    wdVol, wdMaanden, wdBruto, wdInJaar, bonusTotaal, bijzonderLoon, loon,
     box1, heffing, AHK, AK, verschuldigd, effectief, marginaal,
     jaarloonAanname, whMaand, inhoudingLoon, bijzonderTarief, inhoudingBijzonder, ingehouden, saldo,
     nettoLoonMaand, lastenGedeeld, lastenPersoonlijk, lastenJouwDeelGedeeld, lastenMaand, lastenHuishouden,

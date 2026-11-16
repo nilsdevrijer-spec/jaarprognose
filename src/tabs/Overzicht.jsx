@@ -16,6 +16,7 @@ export default function Overzicht({ s, setS, c, y, P, Y, up, upY, upParam, setLa
             {c.vakantiegeldInJaar > 0 && <Line k="Vakantiegeld" v={eur(c.vakantiegeldInJaar)} indent />}
             {c.dertiende > 0 && <Line k="13e maand" v={eur(c.dertiende)} indent />}
             {c.wdInJaar > 0 && <Line k="Winstdeling" v={eur(c.wdInJaar)} indent />}
+            {c.bonusTotaal > 0 && <Line k="Bonussen" v={eur(c.bonusTotaal)} indent />}
             <Line k="Box 1-inkomen" v={eur(c.box1, 2)} strong />
             <div className="rule" />
             <Line k="Heffing over box 1" v={eur(c.heffing, 2)} />

@@ -1,4 +1,5 @@
 import { clamp } from "../engine/format.js";
+import { bonusBedragInMaand } from "../rules/bonus.js";
 import { vandaag } from "../utils/date.js";
 import { YEARS } from "../engine/params.js";
 
@@ -73,6 +74,15 @@ export function computeCashflow(s, perYear, duoMaand, now = new Date()) {
         } else if (m === clamp(+y.wd.payoutMonth, 1, 12)) {
           inkomen += netWd;
           posten.push("winstdeling");
+        }
+      }
+
+      /* losse bonussen: netto na bijzonder tarief, in de gekozen maand */
+      for (const b of y.bonussen || []) {
+        const bedrag = bonusBedragInMaand(b, m);
+        if (bedrag > 0) {
+          inkomen += bedrag * (1 - cy.bijzonderTarief);
+          if (!posten.includes("bonus")) posten.push("bonus");
         }
       }
 

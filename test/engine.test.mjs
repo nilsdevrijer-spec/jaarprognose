@@ -451,3 +451,61 @@ describe("extra aflossing: effect op de totalen", () => {
     near(met.interestSaved, zonder.interest - met.interest, 1, "bespaarde rente sluit aan op het verschil");
   });
 });
+
+describe("losse bonussen", () => {
+  const now = new Date("2026-07-15");
+  const met = clone(DEFAULTS);
+  met.years[2027].bonussen = [{ id: 1, label: "Jaarbonus", month: 4, amount: 3000 }];
+  const zonder = clone(DEFAULTS);
+
+  test("bonus is bijzonder loon: telt mee in loon en box 1", () => {
+    const a = computeYear(met, "2027");
+    const b = computeYear(zonder, "2027");
+    near(a.bonusTotaal, 3000, 0.01);
+    near(a.loon - b.loon, 3000, 0.01, "loon stijgt met de bonus");
+    near(a.box1 - b.box1, 3000, 0.01, "box 1 stijgt met de bonus");
+    near(a.inhoudingBijzonder - b.inhoudingBijzonder, 3000 * a.bijzonderTarief, 0.01, "bijzonder tarief op de bonus");
+  });
+
+  test("kasstroom: netto bonus in de gekozen maand, alleen in dat jaar", () => {
+    const c = compute(met, now);
+    const d = compute(zonder, now);
+    const rij = (x, j, m) => x.ledger.find((r) => r.jaar === j && r.m === m);
+    const tarief = c.perYear["2027"].bijzonderTarief;
+    assert.ok(rij(c, 2027, 4).posten.includes("bonus"));
+    near(rij(c, 2027, 4).inkomen - rij(d, 2027, 4).inkomen, 3000 * (1 - tarief), 0.01, "netto bonus in april 2027");
+    near(rij(c, 2027, 5).inkomen, rij(d, 2027, 5).inkomen, 0.01, "andere maanden ongemoeid");
+    near(rij(c, 2028, 4).inkomen, rij(d, 2028, 4).inkomen, 0.01, "ander jaar ongemoeid");
+  });
+
+  test("maandelijks doorlopende bonus: elke maand vanaf de startmaand t/m december", () => {
+    const loop = clone(DEFAULTS);
+    loop.years[2027].bonussen = [{ id: 1, label: "Toeslag", month: 10, amount: 200, recurring: true }];
+    near(computeYear(loop, "2027").bonusTotaal, 600, 0.01, "okt, nov, dec = 3 × 200");
+    const c = compute(loop, now);
+    const d = compute(zonder, now);
+    const tarief = c.perYear["2027"].bijzonderTarief;
+    for (const m of [10, 11, 12]) {
+      const v = c.ledger.find((r) => r.jaar === 2027 && r.m === m).inkomen - d.ledger.find((r) => r.jaar === 2027 && r.m === m).inkomen;
+      near(v, 200 * (1 - tarief), 0.01, `maand ${m}`);
+    }
+    near(c.ledger.find((r) => r.jaar === 2027 && r.m === 9).inkomen, d.ledger.find((r) => r.jaar === 2027 && r.m === 9).inkomen, 0.01, "vóór de startmaand niets");
+  });
+
+  test("doorlopende bonus met eindmaand stopt na die maand", () => {
+    const paar = clone(DEFAULTS);
+    paar.years[2027].bonussen = [{ id: 1, label: "Project", month: 3, endMonth: 5, amount: 500, recurring: true }];
+    near(computeYear(paar, "2027").bonusTotaal, 1500, 0.01, "mrt, apr, mei = 3 × 500");
+    const c = compute(paar, now);
+    const d = compute(zonder, now);
+    const v = (m) => c.ledger.find((r) => r.jaar === 2027 && r.m === m).inkomen - d.ledger.find((r) => r.jaar === 2027 && r.m === m).inkomen;
+    assert.ok(v(5) > 0, "mei telt nog mee");
+    near(v(6), 0, 0.01, "juni niet meer");
+  });
+
+  test("oude opslag zonder bonussen blijft werken", () => {
+    const oud = clone(DEFAULTS);
+    delete oud.years[2027].bonussen;
+    assert.deepEqual(hydrateState(oud).years[2027].bonussen, []);
+  });
+});

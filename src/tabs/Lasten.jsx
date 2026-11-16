@@ -3,7 +3,7 @@ import { Field, Line, Panel, Note } from "../ui/primitives.jsx";
 import { eur, pct } from "../engine/format.js";
 import { YEARS } from "../engine/params.js";
 
-export default function Lasten({ s, setS, c, y, P, Y, up, upY, upParam, setLasten, copyYear }) {
+export default function Lasten({ s, setS, c, y, P, Y, up, upY, upParam, setLasten, copyLasten }) {
   return (
     <>
           <Panel kicker={"Maandelijks · " + Y} title="Vaste lasten" wide>
@@ -92,7 +92,7 @@ export default function Lasten({ s, setS, c, y, P, Y, up, upY, upParam, setLaste
             )}
             <div className="rule" />
             {YEARS.filter((k) => k !== Y).map((target) => (
-              <button key={target} className="add" onClick={() => copyYear(Y, target)}>
+              <button key={target} className="add" onClick={() => copyLasten(Y, target)}>
                 Deze lasten kopiëren naar {target}
               </button>
             ))}

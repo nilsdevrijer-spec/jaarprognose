@@ -2,8 +2,9 @@ import React from "react";
 import { Field, Choice, Toggle, Line, Panel, Note } from "../ui/primitives.jsx";
 import { eur, pct, MONTHS } from "../engine/format.js";
 import { marginal, YEARS } from "../engine/params.js";
+import { bonusJaarTotaal, bonusStart, bonusEind, bonusAantalMaanden } from "../rules/bonus.js";
 
-export default function Inkomen({ s, setS, c, y, P, Y, up, upY, upParam, setLasten, copyYear }) {
+export default function Inkomen({ s, setS, c, y, P, Y, up, upY, upParam, setLasten, setBonussen, copyYear }) {
   return (
     <>
           <Panel kicker={"Zzp · " + Y} title="Omzet, kosten en uren">
@@ -93,6 +94,75 @@ export default function Inkomen({ s, setS, c, y, P, Y, up, upY, upParam, setLast
                   Of de winstdeling werkelijk naar rato gaat, staat of valt met je contract. Bij een volledige
                   jaaruitkering over 2026 zou het {eur(c.wdVol)} zijn in plaats van {eur(c.wdBruto)}.
                 </Note>
+              </>
+            )}
+          </Panel>
+
+          <Panel kicker={"Bonussen · " + Y} title="Losse bonussen">
+            <Note>
+              Bruto bedrag per bonus. Een bonus telt als bijzonder loon: hij valt in je box 1-inkomen en de werkgever
+              houdt er het bijzonder tarief op in, net als bij de winstdeling. In de kasstroom komt hij netto binnen.
+              Kies "eenmalig" voor één uitbetaling, of "per maand" om hem elke maand te laten doorlopen, van de
+              gekozen maand t/m een eindmaand (standaard december).
+            </Note>
+            <div className="rule" />
+            {(y.bonussen || []).length > 0 && (
+              <div className="pot-h">
+                <span>bonus</span>
+                <span>(vanaf) maand</span>
+                <span>bruto</span>
+                <span />
+              </div>
+            )}
+            {(y.bonussen || []).map((b, i) => {
+              const setB = (patch) => setBonussen((L) => L.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+              return (
+                <div className="potrow" key={b.id}>
+                  <input className="lastlabel" value={b.label} onChange={(e) => setB({ label: e.target.value })} />
+                  <span className="lastin">
+                    <input type="number" value={b.month} step={1} onFocus={(e) => e.target.select()}
+                      onChange={(e) => setB({ month: Math.max(1, Math.min(12, e.target.value === "" ? 1 : parseInt(e.target.value, 10))) })} />
+                  </span>
+                  <span className="lastin">
+                    <em>€</em>
+                    <input type="number" value={b.amount} step={100} onFocus={(e) => e.target.select()}
+                      onChange={(e) => setB({ amount: e.target.value === "" ? 0 : parseFloat(e.target.value) })} />
+                  </span>
+                  <button className="del" onClick={() => setBonussen((L) => L.filter((_, j) => j !== i))} aria-label="Bonus verwijderen">
+                    ×
+                  </button>
+                  <span className="field-h" style={{ gridColumn: "1 / -1", margin: 0, display: "flex", alignItems: "center", gap: ".6rem" }}>
+                    <button className={"sharebtn" + (b.recurring ? " on" : "")} onClick={() => setB({ recurring: !b.recurring })}
+                      title="Wisselen tussen eenmalig en elke maand">
+                      {b.recurring ? "per maand" : "eenmalig"}
+                    </button>
+                    {b.recurring && (
+                      <span style={{ display: "flex", alignItems: "center", gap: ".35rem" }}>
+                        t/m
+                        <span className="lastin" style={{ width: 56 }}>
+                          <input type="number" value={bonusEind(b)} step={1} onFocus={(e) => e.target.select()}
+                            onChange={(e) => setB({ endMonth: Math.max(1, Math.min(12, e.target.value === "" ? 12 : parseInt(e.target.value, 10))) })} />
+                        </span>
+                      </span>
+                    )}
+                    <span>
+                      {b.recurring
+                        ? `${MONTHS[bonusStart(b) - 1]} t/m ${MONTHS[bonusEind(b) - 1]} · ${bonusAantalMaanden(b)} × ${eur(+b.amount || 0)} = ${eur(bonusJaarTotaal(b))} bruto`
+                        : `${MONTHS[bonusStart(b) - 1]} · netto ongeveer ${eur((+b.amount || 0) * (1 - c.bijzonderTarief))}`}
+                    </span>
+                  </span>
+                </div>
+              );
+            })}
+            <button className="add" onClick={() => setBonussen((L) => [...L, { id: Date.now(), label: "Bonus", month: 12, amount: 0 }])}>
+              + Bonus toevoegen
+            </button>
+            {c.bonusTotaal > 0 && (
+              <>
+                <div className="rule" />
+                <Line k={`Bonussen ${Y} (bruto)`} v={eur(c.bonusTotaal, 2)} strong />
+                <Line k={`Inhouding bijzonder tarief ${pct(c.bijzonderTarief)}`} v={eur(-c.bonusTotaal * c.bijzonderTarief, 2)} indent />
+                <Line k="Netto op je rekening" v={eur(c.bonusTotaal * (1 - c.bijzonderTarief), 2)} indent />
               </>
             )}
           </Panel>
