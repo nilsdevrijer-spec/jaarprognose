@@ -108,8 +108,8 @@ export default function App() {
           </div>
           <div className="stat">
             <span className="stat-l">Netto inkomen</span>
-            <span className="stat-v">{eur(c.box1 - c.verschuldigd)}</span>
-            <span className="stat-s">box 1 na belasting</span>
+            <span className="stat-v">{eur(c.nettoInkomen)}</span>
+            <span className="stat-s">winst + loon na belasting</span>
           </div>
           <div className="stat">
             <span className="stat-l">Inkomstenbelasting</span>

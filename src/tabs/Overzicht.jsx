@@ -14,6 +14,7 @@ export default function Overzicht({ s, setS, c, y, P, Y, up, upY, upParam, setLa
             <Line k="Belastbare winst" v={eur(c.belastbareWinst, 2)} strong />
             <Line k={`Loondienst (${c.maanden} mnd × ${eur(y.job.gross)})`} v={eur(c.basisloon)} />
             {c.vakantiegeldInJaar > 0 && <Line k="Vakantiegeld" v={eur(c.vakantiegeldInJaar)} indent />}
+            {c.vakantiegeldVorigJaar > 0 && <Line k={`Vakantiegeld over ${+Y - 1} (mei)`} v={eur(c.vakantiegeldVorigJaar)} indent />}
             {c.dertiende > 0 && <Line k="13e maand" v={eur(c.dertiende)} indent />}
             {c.wdInJaar > 0 && <Line k="Winstdeling" v={eur(c.wdInJaar)} indent />}
             {c.bonusTotaal > 0 && <Line k="Bonussen" v={eur(c.bonusTotaal)} indent />}
@@ -33,7 +34,7 @@ export default function Overzicht({ s, setS, c, y, P, Y, up, upY, upParam, setLa
           </Panel>
 
           <Panel kicker="Maandelijks" title="Wat er binnenkomt en weggaat">
-            <Line k="Netto loon per maand" v={eur(c.nettoLoonMaand, 2)} note={`bruto ${eur(y.job.gross)} − ${eur(c.whMaand, 2)} loonheffing`} />
+            <Line k="Netto loon per maand" v={eur(c.nettoLoonMaand, 2)} note={`bruto ${eur(c.brutoPerMaand)}${c.vakantiegeldInJaar > 0 ? " incl. vakantiegeld" : ""} − ${eur(c.whMaand, 2)} loonheffing${c.nettoInhouding > 0 ? ` − ${eur(c.nettoInhouding, 2)} inhoudingen` : ""}`} />
             <Line k="Vaste lasten" v={eur(-c.lastenMaand, 2)} />
             <Line k="Studieschuld" v={eur(-c.duoMaand, 2)} />
             <Line k="Ruimte per maand (2027, zonder zzp)" v={eur(c.spaarruimte, 2)} strong tone={c.spaarruimte >= 0 ? "good" : "flag"} />
@@ -52,13 +53,17 @@ export default function Overzicht({ s, setS, c, y, P, Y, up, upY, upParam, setLa
             {c.drempelRuimte > 0 ? (
               <Note tone="flag">
                 Nog {eur(c.drempelRuimte)} box 1-inkomen tot de drempel van {eur(P.ahkStart)}, waar de algemene
-                heffingskorting begint af te bouwen. Dat is ongeveer {eur(c.drempelRuimte / 0.873)} extra zzp-omzet.
-                Daarboven stijgt je marginale tarief naar ±40%.
+                heffingskorting begint af te bouwen. Dat is ongeveer{" "}
+                {eur(c.drempelRuimte / (1 - P.mkbVrijstelling))} extra zzp-winst. Daarboven stijgt je marginale tarief.
               </Note>
             ) : (
               <Note>
-                Je zit {eur(-c.drempelRuimte)} boven de AHK-drempel; die korting bouwt af met 6,398% van elke euro
-                daarboven. Nog {eur(Math.max(0, c.bracketRuimte))} tot schijf 2 (37,56%).
+                Je zit {eur(-c.drempelRuimte)} boven de AHK-drempel
+                {c.AHK > 0 ? `; die korting bouwt af met ${pct(P.ahkTaper, 3)} van elke euro daarboven.` : "; die korting is volledig afgebouwd."}
+                {c.bracketRuimte > 0 && ` Nog ${eur(c.bracketRuimte)} tot schijf 2 (${pct(P.brackets[1].rate, 2)}).`}
+                {c.bracketRuimte <= 0 && c.box1 <= P.brackets[1].upto &&
+                  ` Je zit in schijf 2 (${pct(P.brackets[1].rate, 2)}); nog ${eur(P.brackets[1].upto - c.box1)} tot schijf 3.`}
+                {c.box1 > P.brackets[1].upto && ` Je zit in schijf 3 (${pct(P.brackets[2].rate, 2)}).`}
               </Note>
             )}
           </Panel>

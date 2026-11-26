@@ -77,6 +77,13 @@ export const ak = (a, P) => {
   return 0;
 };
 
-export const netTax = (y, P) => Math.max(0, box1Tax(y, P) - ahk(y, P) - ak(y, P));
+/* De arbeidskorting rekent over het arbeidsinkomen, niet over box 1: loon
+   plus winst uit onderneming vóór ondernemersaftrek en
+   mkb-winstvrijstelling. Zonder zzp zijn die twee gelijk. Bron:
+   Belastingdienst, "Arbeidsinkomen" (geraadpleegd 26-11-2026),
+   belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/inkomstenbelasting/heffingskortingen_boxen_tarieven/heffingskortingen/arbeidskorting/inkomen_uit_werk */
+export const netTax = (y, P, arbeidsinkomen = y) =>
+  Math.max(0, box1Tax(y, P) - ahk(y, P) - ak(arbeidsinkomen, P));
 
-export const marginal = (y, P, step = 100) => (netTax(y + step, P) - netTax(y, P)) / step;
+export const marginal = (y, P, step = 100, arbeidsinkomen = y) =>
+  (netTax(y + step, P, arbeidsinkomen + step) - netTax(y, P, arbeidsinkomen)) / step;

@@ -38,16 +38,17 @@ describe("ijkpunten belastingjaar 2026", () => {
   test("aanslag", () => {
     near(c.box1, 29588.34, 0.01, "box 1-inkomen");
     near(c.AHK, 3115, 0.01, "algemene heffingskorting volledig");
-    near(c.AK, 5372.99, 0.01, "arbeidskorting");
-    near(c.verschuldigd, 2089.84, 0.01, "verschuldigde inkomstenbelasting");
-    near(c.effectief, 0.0706, 0.0005, "effectieve druk");
+    near(c.arbeidsinkomen, 31837.88, 0.01, "winst vóór mkb-vrijstelling + loon");
+    near(c.AK, 5416.86, 0.01, "arbeidskorting");
+    near(c.verschuldigd, 2045.97, 0.01, "verschuldigde inkomstenbelasting");
+    near(c.effectief, 0.0691, 0.0005, "effectieve druk");
   });
 
   test("voorheffing en teruggaaf", () => {
     near(c.whMaand, 1073.2, 0.01, "loonheffing per maand via witte tabel");
     near(c.bijzonderTarief, 0.5047, 0.0002, "bijzonder tarief");
     near(c.ingehouden, 3535.02, 0.02, "totaal ingehouden");
-    near(c.saldo, 1445.18, 0.02, "teruggaaf");
+    near(c.saldo, 1489.05, 0.02, "teruggaaf");
   });
 });
 
@@ -507,5 +508,44 @@ describe("losse bonussen", () => {
     const oud = clone(DEFAULTS);
     delete oud.years[2027].bonussen;
     assert.deepEqual(hydrateState(oud).years[2027].bonussen, []);
+  });
+});
+
+describe("vakantiegeld in mei telt mee in het jaar van uitbetaling", () => {
+  test("2026 heeft niets uit een vorig jaar", () => {
+    near(computeYear(DEFAULTS, "2026").vakantiegeldVorigJaar, 0, 1e-9, "geen 2025");
+  });
+  test("2027 krijgt 3 maanden opbouw, 2028 twaalf", () => {
+    const c27 = computeYear(DEFAULTS, "2027");
+    near(c27.vakantiegeldVorigJaar, 1080, 0.01, "3 × 4.500 × 8%");
+    near(c27.loon, 54000 + 2500 + 1080, 0.01, "in het loon");
+    near(computeYear(DEFAULTS, "2028").vakantiegeldVorigJaar, 4320, 0.01, "12 × 4.500 × 8%");
+  });
+  test("maandelijks uitbetaald in het vorige jaar telt niet dubbel", () => {
+    const s = clone(DEFAULTS);
+    s.years["2026"].job.vakantiegeldTiming = "monthly";
+    near(computeYear(s, "2027").vakantiegeldVorigJaar, 0, 1e-9, "al uitbetaald");
+  });
+});
+
+describe("netto bedragen", () => {
+  test("netto inkomen rekent met de volle winst, niet de winst na mkb-vrijstelling", () => {
+    const c = computeYear(DEFAULTS, "2026");
+    near(c.nettoInkomen, 17712.88 + 14125 - 2045.97, 0.01, "winst + loon − belasting");
+  });
+  test("maandelijks vakantiegeld zit in het netto maandloon", () => {
+    const s = clone(DEFAULTS);
+    s.years["2027"].job.vakantiegeldTiming = "monthly";
+    const c = computeYear(s, "2027");
+    near(c.nettoLoonMaand, 4500 * 1.08 - c.whMaand, 0.01, "bruto incl. 8% − loonheffing");
+  });
+  test("netto inhoudingen verlagen het netto, niet de aanslag", () => {
+    const s = clone(DEFAULTS);
+    s.years["2027"].job.nettoInhouding = 10;
+    const c = computeYear(s, "2027");
+    const zonder = computeYear(DEFAULTS, "2027");
+    near(c.nettoLoonMaand, zonder.nettoLoonMaand - 10, 0.01, "per maand");
+    near(c.nettoInkomen, zonder.nettoInkomen - 120, 0.01, "per jaar");
+    near(c.verschuldigd, zonder.verschuldigd, 0.01, "belasting gelijk");
   });
 });

@@ -8,12 +8,14 @@ export default function Ladder({ c }) {
   const x = (v) => pad.l + (v / xMax) * (W - pad.l - pad.r);
   const y = (v) => H - pad.b - (v / 0.55) * (H - pad.t - pad.b);
   const pts = [];
-  for (let v = 500; v <= xMax; v += 500) pts.push([x(v), y(marginal(v, c.P))]);
+  /* de arbeidskorting rekent over arbeidsinkomen; bij zzp ligt dat boven box 1 */
+  const extra = c.arbeidsinkomen - c.box1;
+  for (let v = 500; v <= xMax; v += 500) pts.push([x(v), y(marginal(v, c.P, 100, v + extra))]);
   const path = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
   const marks = [
     { v: c.P.ahkStart, l: "AHK-drempel" },
     { v: c.P.brackets[0].upto, l: "schijf 2" },
-    { v: c.P.akTopStart, l: "AK-afbouw" },
+    { v: c.P.akTopStart - extra, l: "AK-afbouw" },
   ];
   return (
     <div className="ladder">

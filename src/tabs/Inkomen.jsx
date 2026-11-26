@@ -27,6 +27,7 @@ export default function Inkomen({ s, setS, c, y, P, Y, up, upY, upParam, setLast
               <Field label="Startmaand" value={y.job.startMonth} onChange={(v) => upY("job", "startMonth", Math.max(1, Math.min(13, v)))} step={1} hint={y.job.startMonth <= 12 ? MONTHS[y.job.startMonth - 1] + " · " + c.maanden + " maanden in " + Y : "niet in " + Y} />
               <Field label="Laatste maand" value={y.job.endMonth} onChange={(v) => upY("job", "endMonth", Math.max(1, Math.min(12, v)))} step={1} hint={MONTHS[Math.max(0, Math.min(11, y.job.endMonth - 1))] + " · 12 = heel jaar in dienst"} />
               <Field label="Vakantiegeld" suffix="%" value={y.job.vakantiegeldPct} onChange={(v) => upY("job", "vakantiegeldPct", v)} step={0.5} />
+              <Field label="Netto inhoudingen per maand" prefix="€" value={y.job.nettoInhouding} onChange={(v) => upY("job", "nettoInhouding", v)} step={1} hint="Naast loonheffing, bv. premie WGA-Whk op je loonstrook" />
             </div>
             <Choice label="Vakantiegeld uitbetaald" value={y.job.vakantiegeldTiming} onChange={(v) => upY("job", "vakantiegeldTiming", v)} options={[{ v: "may", l: "in mei (volgend jaar)" }, { v: "monthly", l: "maandelijks" }]} />
             <Toggle label="13e maand" value={y.job.dertiende} onChange={(v) => upY("job", "dertiende", v)} />
@@ -88,7 +89,7 @@ export default function Inkomen({ s, setS, c, y, P, Y, up, upY, upParam, setLast
                 </Note>
                 <Note>
                   Het bijzonder tarief is een voorschot, geen eindafrekening. In je aangifte kost deze winstdeling
-                  werkelijk {pct(marginal(c.box1 - c.wdInJaar, P))} — het verschil krijg je terug.
+                  werkelijk {pct(marginal(c.box1 - c.wdInJaar, P, 100, c.arbeidsinkomen - c.wdInJaar))} — het verschil krijg je terug.
                 </Note>
                 <Note tone="flag">
                   Of de winstdeling werkelijk naar rato gaat, staat of valt met je contract. Bij een volledige

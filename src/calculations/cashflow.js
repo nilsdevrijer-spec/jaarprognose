@@ -87,12 +87,9 @@ export function computeCashflow(s, perYear, duoMaand, now = new Date()) {
       }
 
       /* vakantiegeld in mei over het jaar ervoor */
-      if (m === 5 && y.job.vakantiegeldTiming === "may" && vorig) {
-        const opgebouwd = vorig.vakantiegeldOpgebouwd;
-        if (opgebouwd > 0) {
-          inkomen += opgebouwd * (1 - cy.bijzonderTarief);
-          posten.push("vakantiegeld");
-        }
+      if (m === 5 && cy.vakantiegeldVorigJaar > 0) {
+        inkomen += cy.vakantiegeldVorigJaar * (1 - cy.bijzonderTarief);
+        posten.push("vakantiegeld");
       }
 
       /* aanslag over het vorige jaar, in maart */

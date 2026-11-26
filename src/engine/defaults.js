@@ -32,6 +32,7 @@ const volJaarJob = () => ({
   loonheffingskorting: true,
   whMethod: "annualised",
   voorlopigeAanslag: 0,
+  nettoInhouding: 0,
 });
 const volJaarWd = () => ({
   enabled: true,
@@ -74,6 +75,7 @@ export const DEFAULTS = {
         loonheffingskorting: true,
         whMethod: "annualised",
         voorlopigeAanslag: 0,
+        nettoInhouding: 0,
       },
       wd: { enabled: true, pct: 1, companyProfit: 250000, proRata: true, monthsCounted: 3, frequency: "jaar", payoutMonth: 12 },
       lasten: emptyLasten(),

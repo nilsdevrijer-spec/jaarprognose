@@ -3,6 +3,23 @@ import { Field, Line, Panel, Note } from "../ui/primitives.jsx";
 import { eur, pct } from "../engine/format.js";
 import { ak } from "../engine/params.js";
 
+/* De uitleg volgt de cijfers: noem alleen oorzaken die in dit jaar spelen. */
+function uitleg(c) {
+  if (Math.abs(c.saldo) < 1) {
+    return "Wat er is ingehouden is gelijk aan wat je verschuldigd bent: volgens deze cijfers krijg je niets terug en hoef je niets bij te betalen.";
+  }
+  if (c.saldo > 0) {
+    const delen = ["Er is meer ingehouden of vooruitbetaald dan je uiteindelijk verschuldigd bent."];
+    if (c.maanden > 0 && c.maanden < 12 && c.whMaand * 12 > 0 && c.jaarloonAanname > c.basisloon + c.vakantiegeldInJaar) {
+      delen.push(`De witte tabel veronderstelt een heel jaar salaris, terwijl je er ${c.maanden} ${c.maanden === 1 ? "maand" : "maanden"} werkt.`);
+    }
+    if (c.winst > 0) delen.push("Op je zzp-winst wordt niets ingehouden; die eet een deel van het overschot op.");
+    return delen.join(" ");
+  }
+  const oorzaak = c.winst > 0 ? " Op zzp-winst zit geen voorheffing." : "";
+  return `Er wordt minder ingehouden dan je verschuldigd bent.${oorzaak} Zet dit bedrag opzij of vraag een voorlopige aanslag aan om het te spreiden.`;
+}
+
 export default function Belasting({ s, setS, c, y, P, Y, up, upY, upParam, setLasten, copyYear }) {
   return (
     <>
@@ -19,7 +36,7 @@ export default function Belasting({ s, setS, c, y, P, Y, up, upY, upParam, setLa
             })}
             <Line k="Heffing" v={eur(c.heffing, 2)} strong />
             <Line k="Algemene heffingskorting" v={eur(-c.AHK, 2)} indent note={c.box1 <= P.ahkStart ? "volledig" : `afgebouwd met ${eur(P.ahkMax - c.AHK, 2)}`} />
-            <Line k="Arbeidskorting" v={eur(-c.AK, 2)} indent note={c.box1 <= 45592 ? "in opbouw" : "in afbouw"} />
+            <Line k="Arbeidskorting" v={eur(-c.AK, 2)} indent note={`${c.arbeidsinkomen <= P.akTopStart ? "in opbouw" : "in afbouw"} · over ${eur(c.arbeidsinkomen)} arbeidsinkomen`} />
             <Line k="Verschuldigd" v={eur(c.verschuldigd, 2)} strong />
           </Panel>
 
@@ -32,11 +49,7 @@ export default function Belasting({ s, setS, c, y, P, Y, up, upY, upParam, setLa
             <Line k="Totaal ingehouden" v={eur(c.ingehouden, 2)} strong />
             <Line k="Verschuldigd" v={eur(-c.verschuldigd, 2)} indent />
             <Line k={c.saldo >= 0 ? "Teruggaaf" : "Bijbetalen"} v={eur(Math.abs(c.saldo), 2)} strong tone={c.saldo >= 0 ? "good" : "flag"} />
-            <Note>
-              {c.saldo >= 0
-                ? `Je betaalt via je loonstrook meer voorschot dan je uiteindelijk verschuldigd bent, omdat de witte tabel een heel jaar salaris veronderstelt terwijl je er ${c.maanden} werkt. Je zzp-winst eet een deel van dat overschot op, want daarop wordt niets ingehouden.`
-                : "Er wordt te weinig ingehouden — vooral omdat op zzp-winst geen voorheffing zit. Zet dit bedrag opzij of vraag een voorlopige aanslag aan om het te spreiden."}
-            </Note>
+            <Note>{uitleg(c)}</Note>
           </Panel>
 
           <Panel kicker="Referentie" title={"Parameters " + Y}>
@@ -46,7 +59,7 @@ export default function Belasting({ s, setS, c, y, P, Y, up, upY, upParam, setLa
             <Line k="Algemene heffingskorting max" v={eur(P.ahkMax)} />
             <Line k="Afbouw vanaf" v={eur(P.ahkStart) + " · " + pct(P.ahkTaper, 3)} indent />
             <Line k="Arbeidskorting max" v={eur(ak(P.akTopStart, P))} />
-            <Line k="Afbouw vanaf" v={eur(P.akTopStart) + " · 6,510%"} indent />
+            <Line k="Afbouw vanaf" v={eur(P.akTopStart) + " · " + pct(-P.akBands[P.akBands.length - 1].rate, 3)} indent />
             <Line k="Mkb-winstvrijstelling" v={pct(P.mkbVrijstelling, 2)} />
           </Panel>
         </>

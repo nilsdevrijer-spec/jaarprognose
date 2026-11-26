@@ -10,6 +10,14 @@ import { bonusJaarTotaal } from "../rules/bonus.js";
    belastingberekening zelf. Voor kasstroom of hypotheek: zie
    cashflow.js en mortgage.js.
    ============================================================ */
+const startMaand = (job) => clamp(+job.startMonth, 1, 13);
+const eindMaand = (job) => clamp(+job.endMonth || 12, 1, 12);
+const maandenInDienst = (job) => {
+  const start = startMaand(job);
+  const eind = eindMaand(job);
+  return job.active && start <= 12 && eind >= start ? eind - start + 1 : 0;
+};
+
 export function computeYear(s, yearKey) {
   const y = s.years[yearKey];
   const P = s.params[yearKey];
@@ -26,9 +34,9 @@ export function computeYear(s, yearKey) {
   const belastbareWinst = naAftrek - mkb;
 
   /* --- Loondienst --- */
-  const start = clamp(+y.job.startMonth, 1, 13);
-  const eind = clamp(+y.job.endMonth || 12, 1, 12);
-  const maanden = y.job.active && start <= 12 && eind >= start ? eind - start + 1 : 0;
+  const start = startMaand(y.job);
+  const eind = eindMaand(y.job);
+  const maanden = maandenInDienst(y.job);
   const basisloon = +y.job.gross * maanden;
   const vakantiegeldOpgebouwd = basisloon * (+y.job.vakantiegeldPct / 100);
   const vakantiegeldInJaar = y.job.vakantiegeldTiming === "monthly" ? vakantiegeldOpgebouwd : 0;
@@ -43,17 +51,26 @@ export function computeYear(s, yearKey) {
   /* --- Losse bonussen: bruto, bijzonder loon zoals de winstdeling --- */
   const bonusTotaal = (y.bonussen || []).reduce((a, b) => a + bonusJaarTotaal(b), 0);
 
-  const bijzonderLoon = dertiende + wdInJaar + bonusTotaal;
+  /* --- Vakantiegeld "in mei": opgebouwd vorig jaar, uitbetaald en dus
+     belast in dit jaar. De instelling van het opbouwjaar telt. --- */
+  const vorig = s.years[String(+yearKey - 1)];
+  const vakantiegeldVorigJaar =
+    vorig && vorig.job.vakantiegeldTiming === "may"
+      ? +vorig.job.gross * maandenInDienst(vorig.job) * (+vorig.job.vakantiegeldPct / 100)
+      : 0;
+
+  const bijzonderLoon = dertiende + wdInJaar + bonusTotaal + vakantiegeldVorigJaar;
   const loon = basisloon + vakantiegeldInJaar + bijzonderLoon;
 
   /* --- Aanslag --- */
   const box1 = belastbareWinst + loon;
   const heffing = box1Tax(box1, P);
   const AHK = ahk(box1, P);
-  const AK = ak(box1, P);
+  const arbeidsinkomen = naAftrek + loon; // winst vóór mkb-vrijstelling + loon
+  const AK = ak(arbeidsinkomen, P);
   const verschuldigd = Math.max(0, heffing - AHK - AK);
   const effectief = box1 > 0 ? verschuldigd / box1 : 0;
-  const marginaal = marginal(box1, P);
+  const marginaal = marginal(box1, P, 100, arbeidsinkomen);
 
   /* --- Voorheffing via de loonstrook --- */
   const jaarloonAanname =
@@ -67,8 +84,18 @@ export function computeYear(s, yearKey) {
   const bijzonderTarief = maanden > 0 ? marginal(jaarloonAanname, P) : 0;
   const inhoudingBijzonder = bijzonderLoon * bijzonderTarief;
   const ingehouden = inhoudingLoon + inhoudingBijzonder + +y.job.voorlopigeAanslag;
-  const saldo = ingehouden - verschuldigd; // + = terug, − = bijbetalen
-  const nettoLoonMaand = maanden > 0 ? +y.job.gross - whMaand : 0;
+  /* op centen afgerond, anders leest een afrondingsrestje als "bijbetalen" */
+  const saldo = Math.round((ingehouden - verschuldigd) * 100) / 100 || 0; // + = terug, − = bijbetalen
+  /* maandelijks vakantiegeld komt ook elke maand binnen (de loonheffing
+     erover zit al in whMaand) */
+  const brutoPerMaand = maanden > 0 ? (basisloon + vakantiegeldInJaar) / maanden : 0;
+  /* inhoudingen die geen belasting zijn (bv. premie WGA-Whk): ze gaan van
+     je netto af en veranderen de aanslag niet */
+  const nettoInhouding = maanden > 0 ? +y.job.nettoInhouding || 0 : 0;
+  const nettoLoonMaand = maanden > 0 ? brutoPerMaand - whMaand - nettoInhouding : 0;
+  /* wat je echt overhoudt: de mkb-winstvrijstelling verlaagt alleen de
+     grondslag, dat geld heb je wél verdiend */
+  const nettoInkomen = winst + loon - verschuldigd - nettoInhouding * maanden;
 
   /* --- Vaste lasten: gedeeld vs persoonlijk --- */
   const share = clamp(+s.lastenShare, 0, 100) / 100;
@@ -86,10 +113,10 @@ export function computeYear(s, yearKey) {
     jaar: yearKey, P,
     omzet, kosten, winst, uren, uurtarief, mkb, belastbareWinst,
     maanden, start, eind, basisloon, vakantiegeldOpgebouwd, vakantiegeldInJaar, dertiende,
-    wdVol, wdMaanden, wdBruto, wdInJaar, bonusTotaal, bijzonderLoon, loon,
-    box1, heffing, AHK, AK, verschuldigd, effectief, marginaal,
+    wdVol, wdMaanden, wdBruto, wdInJaar, bonusTotaal, vakantiegeldVorigJaar, bijzonderLoon, loon,
+    box1, arbeidsinkomen, heffing, AHK, AK, verschuldigd, effectief, marginaal,
     jaarloonAanname, whMaand, inhoudingLoon, bijzonderTarief, inhoudingBijzonder, ingehouden, saldo,
-    nettoLoonMaand, lastenGedeeld, lastenPersoonlijk, lastenJouwDeelGedeeld, lastenMaand, lastenHuishouden,
+    brutoPerMaand, nettoInhouding, nettoLoonMaand, nettoInkomen, lastenGedeeld, lastenPersoonlijk, lastenJouwDeelGedeeld, lastenMaand, lastenHuishouden,
     drempelRuimte, bracketRuimte,
   };
 }

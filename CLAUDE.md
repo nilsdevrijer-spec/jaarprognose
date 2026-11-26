@@ -24,7 +24,7 @@ pas op `true` als de echte cijfers erin staan.
 
 ```bash
 npm install
-npm test        # 32 controles; moet groen zijn vóór en ná je wijziging
+npm test        # alle controles; moet groen zijn vóór en ná je wijziging
 npm run dev     # http://localhost:5173
 ```
 
@@ -35,10 +35,10 @@ geverifieerd. Als die ijkpunten omvallen, is de rekenkern stuk — niet de test:
 |---|---|
 | box 1-inkomen | € 29.588,34 |
 | algemene heffingskorting | € 3.115,00 |
-| arbeidskorting | € 5.372,99 |
-| verschuldigde inkomstenbelasting | € 2.089,84 |
+| arbeidskorting (over € 31.837,88 arbeidsinkomen) | € 5.416,86 |
+| verschuldigde inkomstenbelasting | € 2.045,97 |
 | al ingehouden | € 3.535,02 |
-| teruggaaf | € 1.445,18 |
+| teruggaaf | € 1.489,05 |
 
 ## Structuur
 
@@ -97,6 +97,11 @@ alle delen en kiest op berekende besparing.
 doet alsof je het hele jaar salaris krijgt. Bij drie maanden loondienst wordt er
 daardoor te veel ingehouden — dat is de bron van de teruggaaf. Zzp-winst kent
 geen voorheffing en eet een deel van dat overschot op.
+
+**Arbeidskorting en vakantiegeld.** De arbeidskorting rekent over het
+arbeidsinkomen (loon + winst vóór mkb-winstvrijstelling), niet over box 1.
+Vakantiegeld "in mei" is belast in het jaar van uitbetaling: de opbouw van
+jaar N telt mee in box 1 van N+1.
 
 **Winstdeling.** 2026, 2027 en 2028 hebben eigen invoer; de situaties zijn niet
 vergelijkbaar (drie maanden naar rato versus een vol jaar). Uitbetaling kan
